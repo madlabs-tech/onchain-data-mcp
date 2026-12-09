@@ -4,6 +4,9 @@
 //! Addresses from <https://go.chainalysis.com/chainalysis-oracle-docs.html> (verified
 //! 2026-09-23). Base uses a different address; Robinhood Chain and Solana are not listed, so the
 //! port answers `Unsupported` there and routing falls through to the next sanctions vendor.
+//!
+//! Note: Chainalysis stopped updating these public oracle contracts in March 2026, so
+//! designations and removals after that cutoff will not appear in `isSanctioned` results.
 
 use crate::issuer::eth_call_bool;
 use alloy_primitives::{address, Address};
@@ -62,7 +65,10 @@ impl SanctionsScreener for ChainalysisOracle {
         Ok(ScreenResult {
             sanctioned,
             source: VENDOR.into(),
-            detail: Some(format!("isSanctioned on {oracle} ({})", account.chain)),
+            detail: Some(format!(
+                "isSanctioned on {oracle} ({}; Chainalysis stopped updating March 2026)",
+                account.chain
+            )),
             as_of: Utc::now(),
         })
     }
